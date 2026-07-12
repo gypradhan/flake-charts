@@ -12,7 +12,7 @@
   };
 
   config.framework.classes.darwin = {
-    systems = [ "aarch64-darwin" "x86_64-darwin" ];
+    systems = [ "aarch64-darwin" ];
     outputAttr = "darwinConfigurations";
     perSystemOutput = false;
     mkInstance = { system, modules, ... }:

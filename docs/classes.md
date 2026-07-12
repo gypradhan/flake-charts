@@ -25,7 +25,7 @@ at registration, not a null-call later.
 | Class | Default systems | Output | Notes |
 | --- | --- | --- | --- |
 | `nixos` | `x86_64-linux`, `aarch64-linux` | `nixosConfigurations.<key>` | `nixpkgs.hostPlatform` set from the instance's system. |
-| `darwin` | `aarch64-darwin`, `x86_64-darwin` | `darwinConfigurations.<key>` | Declares the `flake.darwinConfigurations` option itself. |
+| `darwin` | `aarch64-darwin` | `darwinConfigurations.<key>` | Declares the `flake.darwinConfigurations` option itself. |
 | `home` | `x86_64-linux`, `aarch64-darwin` | `homeConfigurations.<key>` | See identity convention below. |
 | `devshell` | all four | `devShells.<system>.<name>` | Brings its own tiny schema: `packages`, `shellHook`. |
 
@@ -76,7 +76,7 @@ class brings its own schema and evaluates instance modules with
 { inputs, lib, config, ... }:
 {
   framework.classes.devshell = {
-    systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin" ];
+    systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
     outputAttr = "devShells";
     perSystemOutput = true;
     mkInstance = { system, modules, ... }:

@@ -26,12 +26,13 @@ let
     flake.components = fixtureCatalog.components;
     flake.profiles = fixtureCatalog.profiles;
   };
-  flk = mkFixture [
+  resourceModules = [
     (inputs.import-tree ./fixtures/resources/nix/hosts)
     (inputs.import-tree ./fixtures/resources/nix/homes)
     (inputs.import-tree ./fixtures/resources/nix/users)
     (inputs.import-tree ./fixtures/resources/nix/dev-shells)
   ];
+  flk = mkFixture resourceModules;
   exampleSshKey = "ssh-ed25519 AAAAC3NzaREPLACEMEwithyourrealkey alice@example.com";
   hasPkgNamed = name: lib.any (p: (p.name or "") == name);
 
@@ -145,7 +146,7 @@ let
       && flk.darwinConfigurations.laptop.config.nixpkgs.config.allowUnfree == true;
 
     profiles-export-shape =
-      lib.attrNames flk.profiles.devshell == [ "example" ]
+      lib.attrNames flk.profiles.devshell == [ "example" "unfree-bad" ]
       && lib.attrNames flk.components.devshell == [ "git" "node" ];
   };
 
@@ -289,6 +290,28 @@ let
         baseHost
         { flake.instances.user.u1 = { profiles = "base"; targets.roles = [ "server" ]; }; }
       ]).nixosConfigurations.h1.config.system.stateVersion;
+
+    # Darwin human without uid: nix-darwin manages accounts via knownUsers, which
+    # needs an explicit uid — the human profile throws its darwin fragment.
+    darwin-human-without-uid = fails
+      (mkFixture [{
+        flake.instances.darwin.d1 = {
+          profiles = "example";
+          systems = [ "aarch64-darwin" ];
+          roles = [ "workstation" ];
+        };
+        flake.instances.user.u1 = { profiles = "human"; targets.roles = [ "workstation" ]; };
+      }]).darwinConfigurations.d1.config.system.stateVersion;
+
+    # Package-policy gate: an unfree package with no allowUnfree policy must throw.
+    unfree-without-policy = fails
+      (mkFixture [{
+        flake.instances.devshell.bad = {
+          profiles = "unfree-bad";
+          systems = [ "x86_64-linux" ];
+        };
+      }]).devShells.x86_64-linux.bad;
+
   };
 
   assertAll = kind: asserts:

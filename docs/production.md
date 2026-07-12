@@ -67,7 +67,6 @@ runtime pins: class builders run against *its* `nixpkgs`, `nix-darwin`, and
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.flake-charts.flakeModules.core
-        inputs.flake-charts.flakeModules.recommendedChecks
         (inputs.import-tree ./hosts)
         (inputs.import-tree ./homes)
         (inputs.import-tree ./users)
@@ -81,10 +80,9 @@ runtime pins: class builders run against *its* `nixpkgs`, `nix-darwin`, and
 }
 ```
 
-`flakeModules.recommendedChecks` adds a smoke check that forces every
-generated output and the placement report, so `nix flake check` in the
-resources repository catches wiring mistakes — including lazy validation
-errors that `nix flake show` alone would not trip.
+Add concrete resources in the resources repository when they are real
+deployment targets. CI/CD should build or evaluate those resources directly
+rather than relying on generated framework checks.
 
 ## Deployment model
 

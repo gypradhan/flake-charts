@@ -11,7 +11,7 @@
 { inputs, lib, config, ... }:
 {
   framework.classes.devshell = {
-    systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin" ];
+    systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
     outputAttr = "devShells";
     perSystemOutput = true; # devShells.<system>.<name>
     mkInstance = { system, modules, ... }:

@@ -75,7 +75,6 @@ instance fails as an unknown profile. See
 | Module | Purpose |
 | --- | --- |
 | `flakeModules.core` | The schema, class registry, profile resolver, output fan-out, aggregation engine, and package-policy machinery. |
-| `flakeModules.recommendedChecks` | An optional smoke check that forces your generated outputs and the placement report under `nix flake check`. |
 
 ## Built-in classes
 
