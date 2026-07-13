@@ -9,9 +9,9 @@
 # The assertion sets live in this module-level let, so the thunks are shared
 # across the per-system check instances (evaluated once, not once per system).
 #
-# Negative cases build throwaway flakes with the same bridge shape as
-# a consumer flake bridge and assert that forcing the relevant output throws (all framework
-# validation errors are `throw`-based, which builtins.tryEval catches).
+# Negative cases build throwaway flakes with the same catalog-consumer shape as
+# a resource flake and assert that forcing the relevant output throws (all
+# framework validation errors are `throw`-based, which builtins.tryEval catches).
 { lib, inputs, ... }:
 let
   fixtureCatalog = inputs.flake-parts.lib.mkFlake { inherit inputs; } {
@@ -21,10 +21,21 @@ let
       (inputs.import-tree ./fixtures/catalog/nix/profiles)
     ];
   };
-  mkFixture = modules: inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-    imports = [ inputs.self.flakeModules.core ] ++ modules;
-    flake.components = fixtureCatalog.components;
-    flake.profiles = fixtureCatalog.profiles;
+  mkFixture = modules:
+    let
+      fixtureInputs = inputs // { catalog = fixtureCatalog; };
+    in
+    inputs.flake-parts.lib.mkFlake { inputs = fixtureInputs; } {
+      imports = [
+        inputs.self.flakeModules.core
+        inputs.self.flakeModules.defaultCatalogConsumer
+      ] ++ modules;
+    };
+  missingCatalogConsumer = inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+    imports = [
+      inputs.self.flakeModules.core
+      inputs.self.flakeModules.defaultCatalogConsumer
+    ];
   };
   resourceModules = [
     (inputs.import-tree ./fixtures/resources/nix/hosts)
@@ -148,6 +159,12 @@ let
     profiles-export-shape =
       lib.attrNames flk.profiles.devshell == [ "example" "unfree-bad" ]
       && lib.attrNames flk.components.devshell == [ "git" "node" ];
+
+    default-catalog-consumer-adopts-catalog =
+      flk.components ? devshell
+      && flk.components.devshell ? git
+      && flk.profiles ? devshell
+      && flk.profiles.devshell ? example;
   };
 
   # ---- negative: fail-loud behavior may not regress --------------------------
@@ -311,6 +328,9 @@ let
           systems = [ "x86_64-linux" ];
         };
       }]).devShells.x86_64-linux.bad;
+
+    default-catalog-consumer-requires-catalog =
+      fails missingCatalogConsumer.components;
 
   };
 

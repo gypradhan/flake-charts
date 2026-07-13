@@ -70,11 +70,26 @@ resolver only looks in `flake.profiles.<class>`. Naming a component in an
 instance fails as an unknown profile. See
 [docs/concepts.md](docs/concepts.md) for why that boundary exists.
 
+## Using a catalog
+
+When reusable components and profiles live in a separate input named `catalog`,
+import `defaultCatalogConsumer` beside `core`. It adopts
+`inputs.catalog.components` and `inputs.catalog.profiles` as this flake's local
+catalogs:
+
+```nix
+imports = [
+  inputs.flake-charts.flakeModules.core
+  inputs.flake-charts.flakeModules.defaultCatalogConsumer
+];
+```
+
 ## Flake modules
 
 | Module | Purpose |
 | --- | --- |
 | `flakeModules.core` | The schema, class registry, profile resolver, output fan-out, aggregation engine, and package-policy machinery. |
+| `flakeModules.defaultCatalogConsumer` | Adopts `inputs.catalog.components` and `inputs.catalog.profiles` for resource flakes that consume a default catalog input. |
 
 ## Built-in classes
 

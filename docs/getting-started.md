@@ -57,6 +57,40 @@ Instances can only name profiles. `profiles = "git"` would fail with an
 unknown-profile error listing what the catalog actually exports — components
 are deliberately not instantiable.
 
+## Using a shared catalog
+
+If components and profiles already live in a separate flake input named
+`catalog`, a consumer flake can import the default catalog consumer instead of
+assigning `flake.components` and `flake.profiles` by hand:
+
+```nix
+{
+  inputs = {
+    flake-charts.url = "github:gypradhan/flake-charts";
+    catalog.url = "git+ssh://git@github.com/you/your-catalog.git?dir=nix";
+
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    flake-parts.follows = "flake-charts/flake-parts";
+  };
+
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [
+        inputs.flake-charts.flakeModules.core
+        inputs.flake-charts.flakeModules.defaultCatalogConsumer
+      ];
+
+      flake.instances.devshell.dev = {
+        profiles = "example";
+        systems = [ "x86_64-linux" "aarch64-darwin" ];
+      };
+    };
+}
+```
+
+`defaultCatalogConsumer` expects the input to be named `catalog` and expects
+that catalog flake to export `components` and `profiles`.
+
 ## Options and the three value tiers
 
 Components declare their own options; profiles set policy; instances override.

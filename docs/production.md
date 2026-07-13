@@ -42,9 +42,10 @@ instance data.
 
 ## The resources flake
 
-Resources bridge the catalog in and declare instances. This flake owns the
-runtime pins: class builders run against *its* `nixpkgs`, `nix-darwin`, and
-`home-manager` inputs, so upgrading the fleet is bumping locks here.
+Resources consume the default `catalog` input and declare instances. This flake
+owns the runtime pins: class builders run against *its* `nixpkgs`,
+`nix-darwin`, and `home-manager` inputs, so upgrading the fleet is bumping locks
+here.
 
 ```nix
 {
@@ -67,18 +68,20 @@ runtime pins: class builders run against *its* `nixpkgs`, `nix-darwin`, and
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.flake-charts.flakeModules.core
+        inputs.flake-charts.flakeModules.defaultCatalogConsumer
         (inputs.import-tree ./hosts)
         (inputs.import-tree ./homes)
         (inputs.import-tree ./users)
         (inputs.import-tree ./dev-shells)
       ];
-
-      # The bridge: adopt the catalog's outputs as this flake's catalogs.
-      flake.components = inputs.catalog.components;
-      flake.profiles = inputs.catalog.profiles;
     };
 }
 ```
+
+`defaultCatalogConsumer` adopts `inputs.catalog.components` and
+`inputs.catalog.profiles` as this flake's local catalogs. It is intentionally
+separate from `core`, so inline single-flake projects can still define their own
+components and profiles directly.
 
 Add concrete resources in the resources repository when they are real
 deployment targets. CI/CD should build or evaluate those resources directly
