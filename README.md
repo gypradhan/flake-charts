@@ -73,23 +73,26 @@ instance fails as an unknown profile. See
 ## Using a catalog
 
 When reusable components and profiles live in a separate input named `catalog`,
-import `defaultCatalogConsumer` beside `core`. It adopts
-`inputs.catalog.components` and `inputs.catalog.profiles` as this flake's local
-catalogs:
+`core` automatically adopts `inputs.catalog.components` and
+`inputs.catalog.profiles` as this flake's local catalogs:
 
 ```nix
 imports = [
   inputs.flake-charts.flakeModules.core
-  inputs.flake-charts.flakeModules.defaultCatalogConsumer
 ];
 ```
+
+If no `catalog` input exists, `core` does nothing and inline flakes can keep
+declaring `flake.components` and `flake.profiles` directly. The explicit
+`defaultCatalogConsumer` module remains available when you want importing that
+module to require a `catalog` input.
 
 ## Flake modules
 
 | Module | Purpose |
 | --- | --- |
-| `flakeModules.core` | The schema, class registry, profile resolver, output fan-out, aggregation engine, and package-policy machinery. |
-| `flakeModules.defaultCatalogConsumer` | Adopts `inputs.catalog.components` and `inputs.catalog.profiles` for resource flakes that consume a default catalog input. |
+| `flakeModules.core` | The schema, class registry, profile resolver, output fan-out, aggregation engine, package-policy machinery, and optional auto-adoption of `inputs.catalog`. |
+| `flakeModules.defaultCatalogConsumer` | Strict compatibility module that requires and adopts `inputs.catalog.components` and `inputs.catalog.profiles`. |
 
 ## Built-in classes
 

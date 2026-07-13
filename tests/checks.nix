@@ -9,8 +9,8 @@
 # The assertion sets live in this module-level let, so the thunks are shared
 # across the per-system check instances (evaluated once, not once per system).
 #
-# Negative cases build throwaway flakes with the same catalog-consumer shape as
-# a resource flake and assert that forcing the relevant output throws (all
+# Negative cases build throwaway flakes with the same default-catalog shape as a
+# resource flake and assert that forcing the relevant output throws (all
 # framework validation errors are `throw`-based, which builtins.tryEval catches).
 { lib, inputs, ... }:
 let
@@ -26,10 +26,7 @@ let
       fixtureInputs = inputs // { catalog = fixtureCatalog; };
     in
     inputs.flake-parts.lib.mkFlake { inputs = fixtureInputs; } {
-      imports = [
-        inputs.self.flakeModules.core
-        inputs.self.flakeModules.defaultCatalogConsumer
-      ] ++ modules;
+      imports = [ inputs.self.flakeModules.core ] ++ modules;
     };
   missingCatalogConsumer = inputs.flake-parts.lib.mkFlake { inherit inputs; } {
     imports = [
@@ -37,6 +34,13 @@ let
       inputs.self.flakeModules.defaultCatalogConsumer
     ];
   };
+  malformedCatalogConsumer = catalog: inputs.flake-parts.lib.mkFlake {
+    inputs = inputs // { inherit catalog; };
+  } {
+    imports = [ inputs.self.flakeModules.core ];
+  };
+  catalogWithoutComponents = malformedCatalogConsumer { profiles = fixtureCatalog.profiles; };
+  catalogWithoutProfiles = malformedCatalogConsumer { components = fixtureCatalog.components; };
   resourceModules = [
     (inputs.import-tree ./fixtures/resources/nix/hosts)
     (inputs.import-tree ./fixtures/resources/nix/homes)
@@ -160,7 +164,7 @@ let
       lib.attrNames flk.profiles.devshell == [ "example" "unfree-bad" ]
       && lib.attrNames flk.components.devshell == [ "git" "node" ];
 
-    default-catalog-consumer-adopts-catalog =
+    core-auto-adopts-default-catalog =
       flk.components ? devshell
       && flk.components.devshell ? git
       && flk.profiles ? devshell
@@ -331,6 +335,12 @@ let
 
     default-catalog-consumer-requires-catalog =
       fails missingCatalogConsumer.components;
+
+    core-requires-default-catalog-components =
+      fails catalogWithoutComponents.components;
+
+    core-requires-default-catalog-profiles =
+      fails catalogWithoutProfiles.profiles;
 
   };
 

@@ -60,8 +60,8 @@ are deliberately not instantiable.
 ## Using a shared catalog
 
 If components and profiles already live in a separate flake input named
-`catalog`, a consumer flake can import the default catalog consumer instead of
-assigning `flake.components` and `flake.profiles` by hand:
+`catalog`, `core` adopts that catalog automatically. The consumer flake only
+declares concrete instances:
 
 ```nix
 {
@@ -77,7 +77,6 @@ assigning `flake.components` and `flake.profiles` by hand:
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.flake-charts.flakeModules.core
-        inputs.flake-charts.flakeModules.defaultCatalogConsumer
       ];
 
       flake.instances.devshell.dev = {
@@ -88,8 +87,10 @@ assigning `flake.components` and `flake.profiles` by hand:
 }
 ```
 
-`defaultCatalogConsumer` expects the input to be named `catalog` and expects
-that catalog flake to export `components` and `profiles`.
+The default catalog input must be named `catalog`, and that catalog flake must
+export `components` and `profiles`. If there is no `catalog` input, `core`
+leaves catalog adoption alone so inline flakes can define components and
+profiles directly.
 
 ## Options and the three value tiers
 

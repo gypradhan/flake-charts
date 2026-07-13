@@ -68,7 +68,6 @@ here.
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.flake-charts.flakeModules.core
-        inputs.flake-charts.flakeModules.defaultCatalogConsumer
         (inputs.import-tree ./hosts)
         (inputs.import-tree ./homes)
         (inputs.import-tree ./users)
@@ -78,10 +77,10 @@ here.
 }
 ```
 
-`defaultCatalogConsumer` adopts `inputs.catalog.components` and
-`inputs.catalog.profiles` as this flake's local catalogs. It is intentionally
-separate from `core`, so inline single-flake projects can still define their own
-components and profiles directly.
+When the input is named `catalog`, `core` automatically adopts
+`inputs.catalog.components` and `inputs.catalog.profiles` as this flake's local
+catalogs. Inline single-flake projects remain supported: if there is no
+`catalog` input, `core` leaves component and profile definitions alone.
 
 Add concrete resources in the resources repository when they are real
 deployment targets. CI/CD should build or evaluate those resources directly
