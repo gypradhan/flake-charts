@@ -135,6 +135,7 @@ $ nix eval .#frameworkReport    # aggregate placement report (once you use users
 ## Next steps
 
 - [Concepts](concepts.md) — the model behind the three surfaces
+- [Templates](templates.md) — full-flake and per-file starters
 - [Classes](classes.md) — nixos/darwin/home shells and hosts, and your own classes
 - [Aggregates](aggregates.md) — declare a user once, land it on matching hosts
 - [Production layout](production.md) — splitting catalog and resources into repos

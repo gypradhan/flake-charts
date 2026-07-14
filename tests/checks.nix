@@ -50,6 +50,33 @@ let
   flk = mkFixture resourceModules;
   exampleSshKey = "ssh-ed25519 AAAAC3NzaREPLACEMEwithyourrealkey alice@example.com";
   hasPkgNamed = name: lib.any (p: (p.name or "") == name);
+  templateRoot = ../templates;
+  templateExpectedFiles = {
+    catalog = [ "flake.nix" "README.md" "components/.gitkeep" "profiles/.gitkeep" ];
+    resources = [ "flake.nix" "README.md" "hosts/.gitkeep" "homes/.gitkeep" "users/.gitkeep" "dev-shells/.gitkeep" ];
+    standalone-devshell = [ "flake.nix" ];
+
+    component-devshell = [ "default.nix" ];
+    component-nixos = [ "default.nix" ];
+    component-darwin = [ "default.nix" ];
+    component-homeManager = [ "default.nix" ];
+    component-user = [ "default.nix" ];
+
+    profile-devshell = [ "default.nix" ];
+    profile-nixos = [ "default.nix" ];
+    profile-darwin = [ "default.nix" ];
+    profile-homeManager = [ "default.nix" ];
+    profile-user = [ "default.nix" ];
+
+    instance-devshell = [ "default.nix" ];
+    instance-nixos = [ "default.nix" ];
+    instance-darwin = [ "default.nix" ];
+    instance-home = [ "default.nix" ];
+    instance-user = [ "default.nix" ];
+  };
+  templateNames = lib.attrNames templateExpectedFiles;
+  templateFileExists = templateName: file:
+    builtins.pathExists (templateRoot + "/${templateName}/${file}");
 
   # Narrow repository lint: shipped components should not declare package policy.
   componentRoot = ./fixtures/catalog/nix/components;
@@ -169,6 +196,14 @@ let
       && flk.components.devshell ? git
       && flk.profiles ? devshell
       && flk.profiles.devshell ? example;
+
+    templates-exported =
+      lib.all (name: inputs.self.templates ? ${name}) templateNames;
+
+    template-files-exist =
+      lib.all
+        (name: lib.all (templateFileExists name) templateExpectedFiles.${name})
+        templateNames;
   };
 
   # ---- negative: fail-loud behavior may not regress --------------------------

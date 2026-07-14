@@ -4,6 +4,10 @@ Everything can live in one flake (see
 [getting-started.md](getting-started.md)), but the framework is designed for a
 three-repository shape:
 
+Use the `catalog` and `resources` templates for the basic repo skeletons; see
+[templates.md](templates.md) for per-file component, profile, and instance
+templates.
+
 | Repository | Owns | Visibility |
 | --- | --- | --- |
 | `flake-charts` (this one) | The framework | public |

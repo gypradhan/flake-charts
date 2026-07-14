@@ -94,6 +94,26 @@ module to require a `catalog` input.
 | `flakeModules.core` | The schema, class registry, profile resolver, output fan-out, aggregation engine, package-policy machinery, and optional auto-adoption of `inputs.catalog`. |
 | `flakeModules.defaultCatalogConsumer` | Strict compatibility module that requires and adopts `inputs.catalog.components` and `inputs.catalog.profiles`. |
 
+## Templates
+
+flake-charts exposes full-flake and per-file templates for every built-in
+component namespace, profile namespace, and instance class:
+
+| Template group | Templates |
+| --- | --- |
+| Full flakes | `catalog`, `resources`, `standalone-devshell` |
+| Components | `component-devshell`, `component-nixos`, `component-darwin`, `component-homeManager`, `component-user` |
+| Profiles | `profile-devshell`, `profile-nixos`, `profile-darwin`, `profile-homeManager`, `profile-user` |
+| Instances | `instance-devshell`, `instance-nixos`, `instance-darwin`, `instance-home`, `instance-user` |
+
+```console
+nix flake init -t github:gypradhan/flake-charts#catalog
+nix flake init -t github:gypradhan/flake-charts#component-devshell
+nix flake init -t github:gypradhan/flake-charts#instance-devshell
+```
+
+See [docs/templates.md](docs/templates.md) for the full workflow.
+
 ## Built-in classes
 
 | Class | Kind | Produces |
@@ -114,6 +134,7 @@ module to require a `catalog` input.
 | [Aggregates](docs/aggregates.md) | The user class, roles, targeting, the placement report |
 | [Package policy](docs/package-policy.md) | Profile-owned nixpkgs config and overlays |
 | [Production layout](docs/production.md) | Catalog/resources repository split, deployment model |
+| [Templates](docs/templates.md) | Full-flake and per-file starter templates |
 
 ## Development
 
